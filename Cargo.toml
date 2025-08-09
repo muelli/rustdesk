@@ -20,6 +20,10 @@ path = "src/naming.rs"
 name = "service"
 path = "src/service.rs"
 
+[[bin]]
+name = "decrypt"
+path = "src/decrypt.rs"
+
 [features]
 inline = []
 cli = []

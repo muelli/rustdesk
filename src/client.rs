@@ -3277,6 +3277,8 @@ pub async fn handle_hash(
         try_get_password_from_personal_ab(lc.clone(), &mut password);
     }
 
+    dbg! ("PW: {} {}", &password, String::from_utf8_lossy(&password));
+
     if password.is_empty() {
         let p = crate::ui_interface::get_builtin_option(keys::OPTION_DEFAULT_CONNECT_PASSWORD);
         if !p.is_empty() {

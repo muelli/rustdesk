@@ -143,6 +143,7 @@ impl PeerConfig {
 
     #[inline]
     fn load(id: &str, peer: &str) {
+        dbg! ("Loading PeerConfig {}", &id);
         let mut lock = CONFIG_PEERS.lock().unwrap();
         if let Some(peers) = lock.get(id) {
             if peers.contains_key(peer) {

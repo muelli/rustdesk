@@ -150,12 +150,15 @@ pub fn core_main() -> Option<Vec<String>> {
     }
     hbb_common::init_log(false, &log_name);
     log::info!("main start args: {:?}, env: {:?}", args, std::env::args());
+    dbg! ("Yo");
 
     // linux uni (url) go here.
     #[cfg(all(target_os = "linux", feature = "flutter"))]
     if args.len() > 0 && args[0].starts_with(&crate::get_uri_prefix()) {
+        dbg! ("Exsiting dbus");
         return try_send_by_dbus(args[0].clone());
     }
+    dbg! ("survivde");
 
     #[cfg(windows)]
     if !crate::platform::is_installed()
