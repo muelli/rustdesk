@@ -1592,6 +1592,7 @@ impl PasswordSource {
 
     //  Whether the password equals to the connected password
     fn equal(password: &str, connected_password: &[u8], hash: &Hash) -> bool {
+        dbg! ("equal? {} {}", &password, &connected_password);
         let mut hasher = Sha256::new();
         hasher.update(password);
         hasher.update(&hash.salt);
@@ -1717,6 +1718,7 @@ impl LoginConfigHandler {
         if let Some(token) = conn_token {
             sid = token.session_id;
             self.password = token.password; // use as last password
+            dbg! ("init login config handler pw {}", &self.password);
             self.password_source = token.password_source;
         }
         if sid == 0 {
@@ -1770,6 +1772,7 @@ impl LoginConfigHandler {
     /// Load [`PeerConfig`].
     pub fn load_config(&self) -> PeerConfig {
         debug_assert!(self.id.len() > 0);
+        dbg! ("Loading peer config {}", &self.id);
         PeerConfig::load(&self.id)
     }
 
@@ -1779,6 +1782,7 @@ impl LoginConfigHandler {
     ///
     /// * `config` - [`PeerConfig`] to save.
     pub fn save_config(&mut self, config: PeerConfig) {
+        dbg! ("Saving config {}: {}", &self.id, &config);
         config.store(&self.id);
         self.config = config;
     }
@@ -2520,6 +2524,7 @@ impl LoginConfigHandler {
         } else {
             Bytes::new()
         };
+        dbg! ("Login Request: {}", &password);
         let mut lr = LoginRequest {
             username: pure_id,
             password: password.into(),
@@ -3277,7 +3282,7 @@ pub async fn handle_hash(
         try_get_password_from_personal_ab(lc.clone(), &mut password);
     }
 
-    dbg! ("PW: {} {}", &password, String::from_utf8_lossy(&password));
+    dbg! ("PW: {} {} hahs: {}", &password, String::from_utf8_lossy(&password), &hash);
 
     if password.is_empty() {
         let p = crate::ui_interface::get_builtin_option(keys::OPTION_DEFAULT_CONNECT_PASSWORD);
@@ -3371,6 +3376,7 @@ async fn send_login(
     password: Vec<u8>,
     peer: &mut Stream,
 ) {
+    dbg! ("send_login pw {}", &password);
     let msg_out = lc
         .read()
         .unwrap()
@@ -3396,6 +3402,7 @@ pub async fn handle_login_from_ui(
     remember: bool,
     peer: &mut Stream,
 ) {
+    dbg! ("handle_login_from_ui pw {}", &password);
     let mut hash_password = if password.is_empty() {
         let mut password2 = lc.read().unwrap().password.clone();
         if password2.is_empty() {
@@ -3414,12 +3421,14 @@ pub async fn handle_login_from_ui(
         lc.write().unwrap().remember = remember;
         res[..].into()
     };
+    dbg! ("Hashsedppw: {}", &hash_password);
     lc.write().unwrap().password = hash_password.clone();
     let mut hasher2 = Sha256::new();
     hasher2.update(&hash_password[..]);
     hasher2.update(&lc.read().unwrap().hash.challenge);
     hash_password = hasher2.finalize()[..].to_vec();
 
+    dbg! ("double Hashsedppw: {}", &hash_password);
     send_login(lc.clone(), os_username, os_password, hash_password, peer).await;
 }
 

@@ -1788,6 +1788,7 @@ impl Connection {
     }
 
     fn validate_one_password(&self, password: String) -> bool {
+        dbg! ("validate one pw: {}", &password);
         if password.len() == 0 {
             return false;
         }
@@ -1803,6 +1804,7 @@ impl Connection {
     fn validate_password(&mut self) -> bool {
         if password::temporary_enabled() {
             let password = password::temporary_password();
+            dbg! ("validate pw: {}", &password);
             if self.validate_one_password(password.clone()) {
                 raii::AuthedConnID::update_or_insert_session(
                     self.session_key(),
@@ -1882,6 +1884,7 @@ impl Connection {
     }
 
     async fn handle_login_request_without_validation(&mut self, lr: &LoginRequest) {
+        dbg! ("no validatoin");
         self.lr = lr.clone();
         if let Some(o) = lr.option.as_ref() {
             self.options_in_login = Some(o.clone());
@@ -4669,6 +4672,7 @@ mod raii {
             password: Option<String>,
             tfa: Option<bool>,
         ) {
+            dbg! ("insert sessoin pw: {}", &password);
             let mut lock = SESSIONS.lock().unwrap();
             let session = lock.get_mut(&key);
             if let Some(session) = session {
